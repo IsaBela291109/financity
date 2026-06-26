@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinanCity - O Jogo do Sistema Financeiro Brasileiro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. TELA INICIAL (SETUP) -->
+  <div id="setup-screen" class="setup-container">
+    <div class="logo-area">
+      <h1 class="logo-title">FinanCity</h1>
+      <p class="logo-subtitle">Aprenda o Sistema Financeiro Brasileiro de forma prática e interativa</p>
+    </div>
+
+    <!-- Escolha do número de jogadores -->
+    <div class="setup-section">
+      <label class="setup-label">Quantos jogadores vão jogar?</label>
+      <div class="player-count-btns">
+        <button type="button" class="btn-count" data-count="2">2 Jogadores</button>
+        <button type="button" class="btn-count active" data-count="3">3 Jogadores</button>
+        <button type="button" class="btn-count" data-count="4">4 Jogadores</button>
+      </div>
+    </div>
+
+    <!-- Configuração de cada jogador -->
+    <div class="setup-section">
+      <label class="setup-label">Configure os perfis dos jogadores:</label>
+      <div id="players-config" class="players-config-list">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </div>
+
+    <button id="btn-start-game" class="btn-start">Iniciar Partida 🚀</button>
+  </div>
+
+  <!-- 2. TELA DO JOGO PRINCIPAL -->
+  <div id="game-screen" class="game-container hidden">
+    <!-- Tabuleiro Central -->
+    <div class="main-board-area">
+      <div id="board" class="board">
+        <!-- As 20 casas do tabuleiro serão renderizadas dinamicamente via JS -->
+        
+        <!-- Centro do Tabuleiro -->
+        <div class="board-center">
+          <h2 class="center-logo">FinanCity</h2>
+          <div class="center-status-badge">Partida em Andamento</div>
+          
+          <div class="center-selic-info">
+            <div class="selic-item">
+              <span>Taxa Selic</span>
+              <span id="center-selic">10,0% a.a.</span>
+            </div>
+            <div class="selic-item">
+              <span>Rotativo Cartão</span>
+              <span id="center-rotativo">432% a.a.</span>
+            </div>
+          </div>
+
+          <!-- Dado Digital -->
+          <div class="dice-section">
+            <div id="dice" class="dice-outer">
+              <span class="dice-value">⚁</span>
+            </div>
+            <div class="dice-label">Clique para rolar o Dado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Painel Lateral -->
+    <div class="sidebar">
+      <!-- Status dos Jogadores -->
+      <div id="players-status" class="player-status-container">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <!-- Feed de Log Financeiro -->
+      <div class="log-panel">
+        <div class="log-header">
+          <span>Log de Transações</span>
+          <span style="font-size: 0.7rem; color: var(--text-muted);">Histórico</span>
+        </div>
+        <div id="log-body" class="log-body">
+          <div class="log-entry">Bem-vindo ao <strong>FinanCity</strong>! Configure a partida para iniciar.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TELA DE FIM DE JOGO -->
+  <div id="end-screen" class="ranking-container hidden">
+    <div class="logo-area">
+      <h1 class="logo-title" style="font-size: 2.8rem;">Fim de Partida!</h1>
+      <p class="logo-subtitle" id="victory-reason">Condição de vitória atingida.</p>
+    </div>
+
+    <div id="ranking-list" class="ranking-list">
+      <!-- Rankings renderizados via JS -->
+    </div>
+
+    <button id="btn-restart" class="btn-start" style="max-width: 300px; margin: 20px auto 0 auto;">Jogar Novamente 🔄</button>
+  </div>
+
+  <!-- 4. CONTAINERS DE MODAL (OVERLAYS) -->
+  <div id="modal-container" class="modal-overlay hidden">
+    <!-- Modal genérico para ações/explicações das casas -->
+    <div id="house-modal" class="modal-content hidden">
+      <div class="modal-header">
+        <span class="modal-icon" id="house-modal-icon">🏢</span>
+        <h3 class="modal-title" id="house-modal-title">Nome da Casa</h3>
+      </div>
+      <div class="modal-body">
+        <p id="house-modal-desc" style="margin-bottom: 15px;">Explicação educativa sobre a casa.</p>
+        <div id="house-modal-action-content">
+          <!-- Conteúdo interativo específico da casa (ex: taxas, campos, botões de empréstimos) -->
+        </div>
+      </div>
+      <div class="modal-footer" id="house-modal-footer">
+        <button id="btn-house-action" class="btn-modal btn-primary">Prosseguir</button>
+        <button id="btn-house-close" class="btn-modal btn-secondary">Fechar</button>
+      </div>
+    </div>
+
+    <!-- Modal de Pagamento de Compras -->
+    <div id="payment-modal" class="modal-content hidden">
+      <div class="modal-header">
+        <span class="modal-icon">💳</span>
+        <h3 class="modal-title">Escolha a Forma de Pagamento</h3>
+      </div>
+      <div class="modal-body">
+        <p>Você está comprando/investindo em <strong id="pay-item-name">Propriedade</strong> por <strong id="pay-item-cost">R$ 0,00</strong>.</p>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Escolha com sabedoria para manter sua saúde financeira.</p>
+        
+        <div class="payment-selector">
+          <button class="payment-btn" data-method="pix">
+            <span class="payment-method-name">🟩 Pix</span>
+            <span class="payment-method-info">Instantâneo. Sem custo.</span>
+          </button>
+          <button class="payment-btn" data-method="debit">
+            <span class="payment-method-name">🟦 Débito</span>
+            <span class="payment-method-info">Direto da conta. Sem juros.</span>
+          </button>
+          <button class="payment-btn" data-method="credit">
+            <span class="payment-method-name">🟪 Crédito à Vista</span>
+            <span class="payment-method-info">Paga no final da volta.</span>
+          </button>
+          <button class="payment-btn" data-method="credit_installments">
+            <span class="payment-method-name">🟪 Crédito Parcelado</span>
+            <span class="payment-method-info">Com juros de 12% a.a.</span>
+          </button>
+          <button class="payment-btn" data-method="cash">
+            <span class="payment-method-name">🪙 Dinheiro Físico</span>
+            <span class="payment-method-info">Imediato. Sem taxas.</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-payment" class="btn-modal btn-primary" disabled>Confirmar</button>
+        <button id="btn-cancel-payment" class="btn-modal btn-secondary">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Modal de Carta de Evento (Flip Card) -->
+    <div id="card-modal" class="modal-content hidden" style="background: transparent; border: none; box-shadow: none; max-width: 360px;">
+      <div class="card-event-wrapper">
+        <div id="event-card-element" class="card-event">
+          <!-- Verso -->
+          <div class="card-face card-back">
+            <div class="card-back-logo">💸</div>
+            <div class="card-back-text">Sorte ou Revés</div>
+          </div>
+          <!-- Frente (atualizada via JS) -->
+          <div class="card-face card-front" id="event-card-front">
+            <div class="card-front-header">
+              <span class="card-front-badge" id="card-badge">Neutro</span>
+              <span id="card-number" style="font-size: 0.75rem; color: var(--text-muted);">#00</span>
+            </div>
+            <div class="card-front-body">
+              <span class="card-front-icon" id="card-icon">🏛️</span>
+              <h4 class="card-front-title" id="card-title">Título do Evento</h4>
+              <p class="card-front-desc" id="card-desc">Descrição do efeito que ocorrerá com o jogador ou com o mercado.</p>
+            </div>
+            <div class="card-front-effect" id="card-effect">Efeito financeiro</div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: center; margin-top: 10px;">
+        <button id="btn-card-ok" class="btn-modal btn-primary" style="width: 100%; max-width: 200px;">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "financity",
+  "version": "1.0.0",
+  "description": "FinanCity - Jogo de Tabuleiro Financeiro Brasileiro",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "node scripts/build.js",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}
